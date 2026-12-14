@@ -1,0 +1,36 @@
+{
+  "name": "gcode-print-estimator",
+  "version": "1.0.0",
+  "description": "Zero-dependency local .gcode metadata parser and 3D printing cost estimator for Browser & Node.js (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura) — no server uploads.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "gcode-cost": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "3d-printing",
+    "gcode",
+    "gcode-parser",
+    "3d-print-cost-calculator",
+    "bambu-studio",
+    "orcaslicer",
+    "prusaslicer",
+    "cura",
+    "local-first"
+  ],
+  "homepage": "https://print3dtools.com/3d-printing-cost-calculator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noobpeter/gcode-print-estimator.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local .gcode Cost Estimator Demo — gcode-print-estimator</title>
+  <style>
+    :root { --bg: #f6f5f0; --card: #ffffff; --border: #dfddd3; --text: #171c23; --muted: #4b5563; --accent: #b84210; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 32px 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 18px; color: var(--muted); }
+    .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; cursor: pointer; background: var(--bg); }
+    .drop.over { border-color: var(--accent); }
+    pre { background: #171c23; color: #f6f5f0; padding: 16px; border-radius: 10px; overflow-x: auto; font-size: 13px; }
+    a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Local .gcode Cost Estimator</h1>
+    <p>Drop a sliced <code>.gcode</code> file from Bambu Studio, OrcaSlicer, PrusaSlicer, or Cura. Only the first and last 64 KB are read in browser memory—zero server uploads.</p>
+    <label class="drop" id="dropzone">
+      <strong>Click or drag a .gcode file here</strong>
+      <input type="file" id="fileInput" accept=".gcode,.gco,.g" hidden>
+    </label>
+    <pre id="output">Waiting for a .gcode file...</pre>
+    <p>Looking for the full interactive web calculators with Etsy/Shopify fee stress testing and client-safe PDF quotes? Open <a href="https://print3dtools.com/3d-printing-cost-calculator">Print3DTools</a>.</p>
+  </div>
+  <script type="module">
+    import { parseGcodeFileBrowser, estimatePrintCost } from "../src/index.js";
+    const drop = document.getElementById("dropzone");
+    const input = document.getElementById("fileInput");
+    const out = document.getElementById("output");
+
+    async function handleFile(file) {
+      if (!file) return;
+      const parsed = await parseGcodeFileBrowser(file);
+      if (!parsed.ok) {
+        out.textContent = "Error: " + parsed.msg;
+        return;
+      }
+      const cost = estimatePrintCost({
+        weight: parsed.weightG ?? 0,
+        waste: 0,
+        hours: parsed.hours ?? 0
+      });
+      out.textContent = JSON.stringify({ file: file.name, parsed, cost }, null, 2);
+    }
+
+    input.addEventListener("change", () => handleFile(input.files[0]));
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("over");
+      handleFile(e.dataTransfer.files[0]);
+    });
+  </script>
+</body>
+</html>
